@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samuu – Bride to Be</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF7F4;
+    --plum: #4A1D3F;
+    --rose: #E59AB0;
+    --marigold: #F2A93B;
+    --text: #2B1426;
+    --muted: #7A5A6E;
+    --card: #FFFFFF;
+    --empty: #F6E4EA;
+    --display: "Italiana", "Didot", Georgia, serif;
+    --body: "Jost", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #1F0F1C;
+      --plum: #F3C6D4;
+      --rose: #C9708C;
+      --marigold: #F5B755;
+      --text: #F8E9EF;
+      --muted: #C7A9B9;
+      --card: #2E1729;
+      --empty: #3A2034;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--body); font-weight: 300; line-height: 1.6;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+
+  /* Hero */
+  .hero {
+    min-height: 88vh; display: grid; place-items: center; text-align: center;
+    padding: 3rem 1.5rem;
+  }
+  .hero p.lead { font-size: 1.15rem; letter-spacing: .04em; color: var(--muted); }
+  .hero h1 {
+    font-family: var(--display); font-weight: 400; color: var(--plum);
+    font-size: clamp(5rem, 22vw, 14rem); line-height: .9; margin: .5rem 0;
+  }
+  .hero .sub { font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.6rem); color: var(--rose); }
+  .hero a {
+    display: inline-block; margin-top: 2.5rem; padding: .8rem 2rem;
+    border: 1.5px solid var(--plum); border-radius: 999px;
+    color: var(--plum); text-decoration: none; font-weight: 400;
+  }
+  .hero a:hover, .hero a:focus-visible { background: var(--plum); color: var(--bg); outline: none; }
+
+  /* Gallery */
+  .gallery { max-width: 1150px; margin: 0 auto; padding: 4rem 1.5rem; }
+  .gallery h2, .closing h2 {
+    font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.4rem);
+    color: var(--plum); text-align: center;
+  }
+  .gallery > p { text-align: center; color: var(--muted); margin-bottom: 3rem; }
+  .grid {
+    display: grid; gap: 2.5rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  /* Polaroid-style cards, gently tilted */
+  .card {
+    background: var(--card); padding: 12px 12px 0; border: none; cursor: pointer;
+    box-shadow: 0 10px 25px -12px rgba(74, 29, 63, .35);
+    transform: rotate(var(--tilt, 0deg)); transition: transform .25s;
+    font: inherit; color: inherit; text-align: center;
+  }
+  .card:hover, .card:focus-visible { transform: rotate(0deg) scale(1.03); outline: 2px solid var(--rose); outline-offset: 4px; }
+  .card .photo {
+    aspect-ratio: 4 / 5; width: 100%; background: var(--empty);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .placeholder { color: var(--muted); font-size: .95rem; }
+  .card .caption { padding: .8rem .4rem 1rem; font-family: var(--display); font-size: 1.25rem; min-height: 3.2rem; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(20, 6, 16, .92);
+    display: none; place-items: center; padding: 1.5rem; z-index: 50;
+  }
+  .lightbox.open { display: grid; }
+  .lightbox img { max-width: 100%; max-height: 80vh; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .lightbox p { color: #F8E9EF; font-family: var(--display); font-size: 1.5rem; text-align: center; margin-top: 1rem; }
+  .lb-btn {
+    position: absolute; background: none; border: none; color: #fff;
+    font-size: 2.4rem; cursor: pointer; padding: .5rem 1rem;
+  }
+  .lb-close { top: calc(1rem + env(safe-area-inset-top, 0px)); right: 1rem; }
+  .lb-prev { left: .5rem; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: .5rem; top: 50%; transform: translateY(-50%); }
+
+  /* Closing */
+  .closing { text-align: center; padding: 4rem 1.5rem 5rem; max-width: 640px; margin: 0 auto; }
+  .closing p { font-size: 1.15rem; margin-top: 1rem; }
+  footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 0 1rem 2rem; }
+
+
+  /* Background photo with a soft see-through overlay */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    background: url("images/s1.png") center 30% / cover no-repeat;
+    filter: saturate(1.1);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 55%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 45%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 100%);
+    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  }
+  body { background: var(--bg); position: relative; isolation: isolate; }
+
+  /* Frosted-glass panels so text stays easy to read */
+  .hero > div, .gallery, .closing {
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid color-mix(in srgb, var(--card) 60%, transparent);
+    border-radius: 28px;
+  }
+  .hero > div { padding: 2.5rem clamp(1.5rem, 6vw, 4rem); }
+  .gallery { margin-bottom: 3rem; }
+  .closing { margin-bottom: 3rem; }
+  .card { background: color-mix(in srgb, var(--card) 85%, transparent); }
+  .card .photo { background: color-mix(in srgb, var(--empty) 70%, transparent); }
+
+  /* Falling petals layer */
+  #petals { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+  /* Name letters drop in one by one */
+  .hero h1 span {
+    display: inline-block; opacity: 0;
+    animation: drop .9s cubic-bezier(.2,.8,.2,1.2) forwards;
+    animation-delay: calc(var(--i) * .15s + .3s);
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-60px) rotate(-8deg); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero .sub, .hero .lead, .hero a { opacity: 0; animation: fade 1s ease forwards 1.3s; }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* Gentle glow behind the name */
+  .hero > div { position: relative; }
+  .hero > div::before {
+    content: ""; position: absolute; inset: 10% 5%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(var(--rose), transparent 65%); opacity: .35; filter: blur(30px);
+    animation: pulse 4s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { to { opacity: .6; transform: scale(1.08); } }
+
+  /* Cards float up as you scroll */
+  .card { opacity: 0; translate: 0 40px; transition: transform .25s, opacity .7s ease, translate .7s ease; }
+  .card.show { opacity: 1; translate: 0 0; }
+
+  /* Little hearts when a card is tapped */
+  .heart {
+    position: fixed; pointer-events: none; z-index: 60; font-size: 1.4rem;
+    animation: floatUp 1s ease-out forwards;
+  }
+  @keyframes floatUp { to { transform: translate(var(--dx), -90px) scale(1.4); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card { transition: none; opacity: 1; translate: none; }
+    .hero h1 span, .hero .sub, .hero .lead, .hero a { animation: none; opacity: 1; }
+    .hero > div::before { animation: none; }
+    #petals { display: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <header class="hero">
+    <div>
+      <p class="lead">The countdown is on for</p>
+      <h1>Samuu</h1>
+      <p class="sub">Bride to be</p>
+      <a href="#memories">See our memories</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="gallery" id="memories">
+      <h2>Moments with Samuu</h2>
+      <p>Tap any photo to see it bigger.</p>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="closing">
+      <h2>To our favourite girl</h2>
+      <p>From late-night chats to the craziest trips, you’ve been there for all of us. Now it’s your turn to shine. We love you, Samuu – here’s to forever and a lifetime of happiness!</p>
+    </section>
+  </main>
+
+  <footer>Made with love by your friends 💕</footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="lb-btn lb-close" id="lbClose" aria-label="Close">×</button>
+    <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <div>
+      <img id="lbImg" alt="">
+      <p id="lbCap"></p>
+    </div>
+    <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">›</button>
+  </div>
+
+<script>
+  /* ============================================================
+     ADD YOUR PHOTOS HERE
+     - src: "images/" + the exact file name, e.g. "images/s1.png"
+       (capital letters matter once the site is online)
+     - caption: a short line under the photo (can be empty "")
+     - Copy a line and paste it to add more cards.
+     ============================================================ */
+  const photoList = [
+    { src: "images/s1.png", caption: "Forever loved" },
+    { src: "images/s2.png", caption: "Shine bright" },
+    { src: "images/s3.png", caption: "Pure joy" },
+    { src: "images/s4.png", caption: "Stay blessed" },
+    { src: "images/s5.png", caption: "Always smile" },
+    { src: "images/s6.png", caption: "Little wonder" },
+    { src: "images/s7.png", caption: "Best wishes" },
+    { src: "images/s8.png", caption: "So much love" },
+    { src: "images/s9.png", caption: "New beginnings" },
+    { src: "images/s10.png", caption: "Divine grace" },
+    { src: "images/s11.png", caption: "Happy always" },
+    { src: "images/s12.png", caption: "Sweet moments" },
+    { src: "images/s13.png", caption: "With love" },
+    { src: "images/s14.png", caption: "Endless laughter" },
+    { src: "images/s15.png", caption: "Be radiant" },
+    { src: "images/s16.png", caption: "Forever happy" },
+    { src: "images/s17.png", caption: "God bless" },
+    { src: "images/s18.png", caption: "Beautiful soul" },
+    { src: "images/s19.png", caption: "Lots of love" },
+    { src: "images/s20.jpg.jpeg", caption: "Stay magical" },
+    { src: "images/s21.jpg.jpeg", caption: "Best wishes" },
+    { src: "images/s22.jpg.jpeg", caption: "Happily ever" }
+  ];
+  // Lines with an empty src are skipped, so unused lines never show on the site
+  const photos = photoList.filter(p => p.src);
+
+  const grid = document.getElementById("grid");
+  const tilts = ["-2deg", "1.5deg", "-1deg", "2deg", "0.5deg", "-1.5deg"];
+
+  photos.forEach((p, i) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.style.setProperty("--tilt", tilts[i % tilts.length]);
+    card.setAttribute("aria-label", p.caption || `Photo ${i + 1}`);
+    card.innerHTML = `
+      <div class="photo">
+        ${p.src
+          ? `<img src="${p.src}" alt="${p.caption || "Photo of Samuu"}" loading="lazy">`
+          : `<span class="placeholder">Photo ${i + 1}</span>`}
+      </div>
+      <div class="caption">${p.caption}</div>`;
+    card.addEventListener("click", e => { hearts(e.clientX, e.clientY); openLightbox(i); });
+    grid.appendChild(card);
+  });
+
+  // Split the name into letters for the drop-in effect
+  const h1 = document.querySelector(".hero h1");
+  h1.setAttribute("aria-label", h1.textContent);
+  h1.innerHTML = [...h1.textContent].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join("");
+
+  // Cards float up when they come into view
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("show"); io.unobserve(en.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".card").forEach(c => io.observe(c));
+
+  // Hearts burst
+  function hearts(x, y) {
+    for (let k = 0; k < 6; k++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = ["💖", "💕", "🌸"][k % 3];
+      h.style.left = x + "px"; h.style.top = y + "px";
+      h.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1000);
+    }
+  }
+
+  // Falling rose and marigold petals
+  const cv = document.getElementById("petals"), ctx = cv.getContext("2d");
+  const colors = ["#E59AB0", "#F2A93B", "#F7C5D3", "#F5B755"];
+  let W, H, petals = [];
+  function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize(); addEventListener("resize", resize);
+  const count = innerWidth < 600 ? 18 : 32;
+  for (let k = 0; k < count; k++) petals.push({
+    x: Math.random() * W, y: Math.random() * H, r: 5 + Math.random() * 7,
+    s: .4 + Math.random() * .9, sway: Math.random() * 6.28, rot: Math.random() * 6.28,
+    c: colors[k % colors.length]
+  });
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    petals.forEach(p => {
+      p.y += p.s; p.sway += .02; p.x += Math.sin(p.sway) * .6; p.rot += .01;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = .75; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.28); ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) draw();
+
+  // Lightbox (only shows cards that have a photo)
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  const lbCap = document.getElementById("lbCap");
+  let current = 0;
+
+  function filled() { return photos.map((p, i) => p.src ? i : -1).filter(i => i >= 0); }
+
+  function openLightbox(i) {
+    if (!photos[i].src) return;
+    current = i; show(); lb.classList.add("open");
+    document.getElementById("lbClose").focus();
+  }
+  function show() {
+    lbImg.src = photos[current].src;
+    lbImg.alt = photos[current].caption || "Photo of Samuu";
+    lbCap.textContent = photos[current].caption;
+  }
+  function step(dir) {
+    const list = filled(); if (!list.length) return;
+    const pos = list.indexOf(current);
+    current = list[(pos + dir + list.length) % list.length]; show();
+  }
+  function close() { lb.classList.remove("open"); }
+
+  document.getElementById("lbClose").onclick = close;
+  document.getElementById("lbPrev").onclick = () => step(-1);
+  document.getElementById("lbNext").onclick = () => step(1);
+  lb.addEventListener("click", e => { if (e.target === lb) close(); });
+  document.addEventListener("keydown", e => {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+</script>
+</body>
+</html>
